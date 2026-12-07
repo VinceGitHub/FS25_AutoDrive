@@ -766,7 +766,7 @@ function CombineUnloaderMode:getSugarcaneChasePosition(combineSensors, swathDete
     end
 
     self.targetFillUnit, self.targetFillNode, self.targetAutoAimTargetNode = AutoDrive.getNextFreeDischargeableUnit(self.vehicle)
-    local headerExtra = math.max((AutoDrive.getFrontToolWidth(self.combine) - self.combine.size.width) / 2, 0)
+    local headerExtra = math.max((AutoDrive.getFrontToolWidth(self.combine) - self.combine.size.width) / 2, 1)
     local sideOffsetX = self.combine.size.width / 2 + self.vehicle.size.width / 2 + headerExtra
         + AutoDrive.getSetting("pipeOffset", self.vehicle)
     local sideOffsetZ = self:getSideChaseOffsetZ(AutoDrive.dynamicChaseDistance)
@@ -783,9 +783,14 @@ function CombineUnloaderMode:getPipeChasePosition(planningPhase)
     -- in case of rotated attached combine use the trailing vehicle sensors
     local combineSensors = self.combine.ad.sensors or self.combineRootVehicle.ad.sensors
     local swathDetection = AutoDrive.getSetting("detectSwath", self.vehicle) or false
-   
+
     if self.combine.ad.isSugarcaneHarvester then
-        return self:getSugarcaneChasePosition(combineSensors, swathDetection)
+        local chasePosition, sideIndex = self:getSugarcaneChasePosition(combineSensors, swathDetection)
+        combineSensors.leftSensorFruit:setTrackFruitAmount(false)
+        combineSensors.leftFrontSensorFruit:setTrackFruitAmount(false)
+        combineSensors.rightSensorFruit:setTrackFruitAmount(false)
+        combineSensors.rightFrontSensorFruit:setTrackFruitAmount(false)
+        return chasePosition, sideIndex
     end
 
     combineSensors.leftSensorFruit:setSwathDetection(swathDetection)
